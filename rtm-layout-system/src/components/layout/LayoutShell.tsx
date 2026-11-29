@@ -17,6 +17,8 @@ import Toolbar from "@mui/material/Toolbar"
 import Typography from "@mui/material/Typography"
 import AppBar from "@mui/material/AppBar"
 import Avatar from "@mui/material/Avatar"
+import useMediaQuery from "@mui/material/useMediaQuery"
+import { useTheme } from "@mui/material/styles"
 import SidebarMenu, { type LayoutMenuItem } from "./SidebarMenu"
 import HoverMenu from "./HoverMenu"
 import { useHoverMenu } from "./useHoverMenu"
@@ -108,6 +110,9 @@ function LayoutShell({
   children,
 }: LayoutShellProps) {
   const hasSidebar = variant === "sidebar"
+  const theme = useTheme()
+  const isMobile = useMediaQuery(theme.breakpoints.down("sm"))
+  const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false)
   const resolvedHeaderBg = headerBackgroundColor ?? (mode === "dark" ? defaultHeaderBackgroundDark : defaultHeaderBackgroundLight)
   const resolvedSidebarBg = sidebarBackgroundColor ?? (mode === "dark" ? defaultSidebarBackgroundDark : defaultSidebarBackgroundLight)
   const resolvedIconBg = iconBackgroundColor ?? (mode === "dark" ? defaultIconBackgroundDark : defaultIconBackgroundLight)
@@ -115,7 +120,8 @@ function LayoutShell({
     const stored = globalThis.localStorage.getItem(STORAGE_KEY_COLLAPSED)
     return stored ? (JSON.parse(stored) as boolean) : false
   })
-  const drawerWidth = collapsed ? drawerWidthCollapsed : drawerWidthExpanded
+  const sidebarCollapsed = !isMobile && collapsed
+  const drawerWidth = sidebarCollapsed ? drawerWidthCollapsed : drawerWidthExpanded
   const [userMenuAnchor, setUserMenuAnchor] = useState<HTMLElement | null>(null)
   const userMenuOpen = Boolean(userMenuAnchor)
   const [languageMenuAnchor, setLanguageMenuAnchor] = useState<HTMLElement | null>(null)
@@ -153,7 +159,12 @@ function LayoutShell({
           }}
         >
           <Toolbar sx={{ justifyContent: "space-between", minHeight: headerHeight }}>
-            <Box sx={{ display: "flex", alignItems: "center", gap: 2, minWidth: 0 }}>
+            <Box sx={{ display: "flex", alignItems: "center", gap: { xs: 0.5, sm: 2 }, minWidth: 0 }}>
+              {hasSidebar && isMobile && (
+                <IconButton color="inherit" aria-label="Seitenmenü öffnen" aria-expanded={mobileSidebarOpen} onClick={() => setMobileSidebarOpen(true)}>
+                  <MenuIcon />
+                </IconButton>
+              )}
               {productLogo && (
                 <Box
                   role={hasHeaderMenu ? "button" : undefined}
@@ -180,7 +191,7 @@ function LayoutShell({
                     display: "flex",
                     alignItems: "center",
                     height: 48,
-                    maxWidth: { xs: 170, sm: 240 },
+                    maxWidth: { xs: 120, sm: 240 },
                     overflow: "hidden",
                     cursor: hasHeaderMenu ? "pointer" : undefined,
                     borderRadius: 1,
@@ -221,7 +232,7 @@ function LayoutShell({
                   }}
                 />
               )}
-              <Typography variant="h6" component="div" noWrap>
+              <Typography variant="h6" component="div" noWrap sx={{ display: { xs: "none", sm: "block" } }}>
                 {headerTitle ?? "RTM Layout System"}
               </Typography>
             </Box>
@@ -266,7 +277,7 @@ function LayoutShell({
                     onClick={(event) => setUserMenuAnchor(event.currentTarget)}
                   >
                     <Avatar sx={{ width: 32, height: 32 }}>{user.name.charAt(0)}</Avatar>
-                    <Typography variant="body2">{user.name}</Typography>
+                    <Typography variant="body2" sx={{ display: { xs: "none", sm: "block" } }}>{user.name}</Typography>
                   </Box>
                   <Menu anchorEl={userMenuAnchor} open={userMenuOpen} onClose={handleUserMenuClose}>
                     <MenuItem
@@ -327,20 +338,26 @@ function LayoutShell({
       )}
 
       <Box sx={{ display: "flex", flex: 1, width: "100%", boxSizing: "border-box" }}>
+        {hasSidebar && isMobile && !showHeader && (
+          <IconButton aria-label="Seitenmenü öffnen" onClick={() => setMobileSidebarOpen(true)} sx={{ position: "fixed", top: 8, left: 8, zIndex: (currentTheme) => currentTheme.zIndex.drawer - 1 }}>
+            <MenuIcon />
+          </IconButton>
+        )}
         {hasSidebar && (
           <Drawer
-            variant="permanent"
-            open
+            variant={isMobile ? "temporary" : "permanent"}
+            open={isMobile ? mobileSidebarOpen : true}
+            onClose={() => setMobileSidebarOpen(false)}
             sx={{
-              width: drawerWidth,
+              width: isMobile ? 0 : drawerWidth,
               flexShrink: 0,
               transition: (theme) => theme.transitions.create("width"),
               [`& .MuiDrawer-paper`]: {
                 width: drawerWidth,
                 boxSizing: "border-box",
                 borderRight: 0,
-                top: showHeader ? `${headerHeight}px` : 0,
-                height: showHeader ? `calc(100vh - ${headerHeight}px)` : "100vh",
+                top: isMobile ? 0 : showHeader ? `${headerHeight}px` : 0,
+                height: isMobile ? "100vh" : showHeader ? `calc(100vh - ${headerHeight}px)` : "100vh",
                 backgroundColor: resolvedSidebarBg,
                 overflowX: "hidden",
                 display: "flex",
@@ -349,7 +366,7 @@ function LayoutShell({
               },
             }}
           >
-            <Box sx={{ px: collapsed ? 1 : 2, py: 2, display: "flex", flexDirection: "column", alignItems: "center", gap: 1 }}>
+            <Box sx={{ px: sidebarCollapsed ? 1 : 2, py: 2, display: "flex", flexDirection: "column", alignItems: "center", gap: 1 }}>
               <Box
                 sx={{
                   width: 48,
@@ -363,7 +380,7 @@ function LayoutShell({
               >
                 {productIcon}
               </Box>
-              {!collapsed && (
+              {!sidebarCollapsed && (
                 <Typography variant="subtitle1" align="center" sx={{ whiteSpace: "nowrap" }}>
                   {productTitle ?? "Produkt"}
                 </Typography>
@@ -372,16 +389,19 @@ function LayoutShell({
             <Divider />
 
             <Box sx={{ flex: 1, overflowY: "auto", overflowX: "hidden" }}>
-              <SidebarMenu items={pages} collapsed={collapsed} selectedId={selectedPage} onSelect={onSelectPage} />
+              <SidebarMenu items={pages} collapsed={sidebarCollapsed} selectedId={selectedPage} onSelect={(pageId) => {
+                if (isMobile) setMobileSidebarOpen(false)
+                onSelectPage?.(pageId)
+              }} />
             </Box>
 
             <Divider />
             <Box sx={{ display: "flex", justifyContent: "center", py: 1 }}>
               <IconButton
-                onClick={handleToggleCollapsed}
-                aria-label={collapsed ? "Menü ausklappen" : "Menü einklappen"}
+                onClick={isMobile ? () => setMobileSidebarOpen(false) : handleToggleCollapsed}
+                aria-label={isMobile ? "Seitenmenü schließen" : collapsed ? "Menü ausklappen" : "Menü einklappen"}
               >
-                {collapsed ? <MenuIcon /> : <ChevronLeftIcon />}
+                {sidebarCollapsed ? <MenuIcon /> : <ChevronLeftIcon />}
               </IconButton>
             </Box>
           </Drawer>
@@ -395,7 +415,7 @@ function LayoutShell({
             minWidth: 0,
             boxSizing: "border-box",
             p: 2,
-            pt: showHeader ? `${headerHeight + 8}px` : 2,
+            pt: showHeader ? `${headerHeight + 8}px` : isMobile && hasSidebar ? 7 : 2,
             minHeight: "100vh",
             display: "flex",
             flexDirection: "column",

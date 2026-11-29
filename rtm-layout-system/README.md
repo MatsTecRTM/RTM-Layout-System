@@ -1,5 +1,13 @@
 # React + TypeScript + Vite
 
+## Responsive navigation
+
+`LayoutShell` keeps the permanent, collapsible sidebar on desktop. Below the
+`sm` breakpoint it provides a temporary drawer opened by the “Seitenmenü öffnen”
+button. Selecting a page or dismissing the drawer closes it without changing
+the saved desktop collapse preference. The button remains available when the
+header is hidden.
+
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 
 Currently, two official plugins are available:
