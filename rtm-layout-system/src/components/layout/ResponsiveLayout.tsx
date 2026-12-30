@@ -2,7 +2,6 @@ import { useMediaQuery, useTheme } from "@mui/material"
 import type { ReactNode } from "react"
 import ComputerLayout from "./ComputerLayout"
 import TabletLayout from "./TabletLayout"
-import PhoneLayout from "./PhoneLayout"
 
 export interface ResponsiveLayoutProps {
   children: ReactNode
@@ -17,7 +16,7 @@ function ResponsiveLayout({ children }: ResponsiveLayoutProps) {
   const isPhone = useMediaQuery(theme.breakpoints.down("sm"))
   const isTablet = useMediaQuery(theme.breakpoints.between("sm", "md"))
 
-  if (isPhone) return <PhoneLayout>{children}</PhoneLayout>
+  if (isPhone) return <div className="phone-layout">{children}</div>
   if (isTablet) return <TabletLayout>{children}</TabletLayout>
   return <ComputerLayout>{children}</ComputerLayout>
 }

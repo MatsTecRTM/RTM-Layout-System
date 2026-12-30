@@ -39,19 +39,29 @@ interface HoverMenuPanelProps {
   onTitleClick?: () => void
 }
 
+const popupRowSx = {
+  minHeight: 44,
+  borderRadius: "8px",
+  px: 1.25,
+  "&.Mui-selected, &.Mui-selected:hover": {
+    bgcolor: "color-mix(in srgb, currentColor 10%, transparent)",
+  },
+} as const
+
 function HoverMenuPanel({ items, selectedId, onSelect, title, titleSelected, onTitleClick }: HoverMenuPanelProps) {
   // Lives inside the Popper, so the open submenu resets automatically whenever the menu closes.
   const [submenu, setSubmenu] = useState<{ item: LayoutMenuItem; anchorEl: HTMLElement } | null>(null)
 
   return (
-    <Paper elevation={8} sx={{ minWidth: 220, maxWidth: 320, maxHeight: "70vh", overflowY: "auto" }}>
-      <MenuList dense autoFocusItem={false} sx={{ py: 0.5 }}>
+    <Paper elevation={8} sx={{ minWidth: 220, maxWidth: "min(320px, calc(100vw - 16px))", maxHeight: "70vh", overflowY: "auto", border: "1px solid", borderColor: "divider", borderRadius: "14px" }}>
+      <MenuList dense autoFocusItem={false} sx={{ p: 0.75 }}>
         {title && (
           <MenuItem
             selected={titleSelected}
+            aria-current={titleSelected ? "page" : undefined}
             onMouseEnter={() => setSubmenu(null)}
             onClick={onTitleClick}
-            sx={{ fontWeight: 600, minHeight: 40, color: titleSelected ? "primary.main" : undefined }}
+            sx={{ ...popupRowSx, fontWeight: 700 }}
           >
             {title}
           </MenuItem>
@@ -65,16 +75,17 @@ function HoverMenuPanel({ items, selectedId, onSelect, title, titleSelected, onT
             <MenuItem
               key={item.id}
               selected={selectedId === item.id || isSubmenuOpen}
+              aria-current={selectedId === item.id ? "page" : undefined}
               aria-haspopup={hasChildren ? "menu" : undefined}
               aria-expanded={hasChildren ? isSubmenuOpen : undefined}
               onMouseEnter={(event) => setSubmenu(hasChildren ? { item, anchorEl: event.currentTarget } : null)}
               onClick={() => onSelect(item.id)}
-              sx={{ minHeight: 40, color: isActive ? "primary.main" : undefined }}
+              sx={popupRowSx}
             >
               {item.icon && (
-                <ListItemIcon sx={{ minWidth: 36, color: isActive ? "primary.main" : "inherit" }}>{item.icon}</ListItemIcon>
+                <ListItemIcon aria-hidden sx={{ minWidth: 32, color: "inherit" }}>{item.icon}</ListItemIcon>
               )}
-              <ListItemText primary={item.label} slotProps={{ primary: { noWrap: true } }} />
+              <ListItemText primary={item.label} slotProps={{ primary: { noWrap: true, sx: { fontWeight: isActive ? 700 : undefined } } }} />
               {hasChildren && <ChevronRightIcon fontSize="small" sx={{ ml: 1, opacity: 0.7 }} />}
             </MenuItem>
           )

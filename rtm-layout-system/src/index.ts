@@ -2,6 +2,8 @@
 export { default as LayoutShell } from './components/layout/LayoutShell'
 export type { LayoutShellProps, LayoutMenuItem, LayoutLanguageOption } from './components/layout/LayoutShell'
 export { default as LayoutDemo } from './components/layout/LayoutDemo'
+export { default as PhoneLayout } from './components/layout/PhoneLayout'
+export type { PhoneLayoutProps } from './components/layout/PhoneLayout'
 export { default as SidebarMenu } from './components/layout/SidebarMenu'
 export { default as HoverMenu } from './components/layout/HoverMenu'
 export { useHoverMenu } from './components/layout/useHoverMenu'

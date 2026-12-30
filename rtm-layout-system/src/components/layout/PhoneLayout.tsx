@@ -1,11 +1,14 @@
-import type { ReactNode } from "react"
+import LayoutShell, { type LayoutMenuItem, type LayoutShellProps } from "./LayoutShell"
 
-export interface ResponsiveLayoutProps {
-  children: ReactNode
+export interface PhoneLayoutProps extends Omit<LayoutShellProps, "variant"> {
+  pages: LayoutMenuItem[]
+  mobilePageIds: readonly string[]
+  selectedPage: string
+  onSelectPage: (pageId: string) => void
 }
 
-function PhoneLayout({ children }: ResponsiveLayoutProps) {
-  return <div className="phone-layout">{children}</div>
+function PhoneLayout({ productTitle, headerTitle = productTitle, ...props }: PhoneLayoutProps) {
+  return <LayoutShell {...props} variant="sidebar" productTitle={productTitle} headerTitle={headerTitle} />
 }
 
 export default PhoneLayout
